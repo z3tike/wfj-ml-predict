@@ -1,5 +1,7 @@
+
 import torch
 import pandas as pd
+
 from model import LogisticRegressionModel
 from preprocessing import MatchPreprocessor
 
@@ -9,11 +11,7 @@ DATA_PATH = "dataset.csv"
 
 
 def main():
-    checkpoint = torch.load(
-        MODEL_PATH,
-        map_location="cpu",
-        weights_only=True
-    )
+    checkpoint = torch.load(MODEL_PATH, map_location="cpu", weights_only=True)
 
     feature_cols = checkpoint["feature_cols"]
     mean = checkpoint["mean"]
@@ -25,21 +23,15 @@ def main():
     processor.aggregate_matches()
     processor.build_features()
 
-    team_a = input("Enter Team A's exact name: ").strip()
-    team_b = input("Enter Team B's exact name: ").strip()
+    team_a = input("Team A: ").strip()
+    team_b = input("Team B: ").strip()
 
     if not team_a or not team_b or team_a == team_b:
-        raise ValueError("Please enter two different, non-empty team names.")
-
-    known_teams = set(processor.history.keys())
-    if team_a not in known_teams:
-        print(f"Warning: {team_a} does not appear in previous matches.")
-    if team_b not in known_teams:
-        print(f"Warning: {team_b} does not appear in previous matches.")
+        raise ValueError("Enter two different team names.")
 
     feature_row = processor._feature_row(team_a, team_b)
-    X_df = pd.DataFrame([[feature_row[c] for c in feature_cols]], columns=feature_cols)
-    X = torch.tensor(X_df.values, dtype=torch.float32)
+
+    X = torch.tensor([[feature_row[c] for c in feature_cols]], dtype=torch.float32)
     X = (X - mean) / std
 
     model = LogisticRegressionModel(len(feature_cols))
@@ -47,18 +39,14 @@ def main():
     model.eval()
 
     with torch.no_grad():
-        logit = model(X)
-        probability_a = torch.sigmoid(logit).item()
+        probability_a = torch.sigmoid(model(X)).item()
 
-    probability_b = 1.0 - probability_a
+    probability_b = 1 - probability_a
 
     print("\n--- Predicted Result ---")
     print(f"{team_a}: {probability_a * 100:.1f}%")
     print(f"{team_b}: {probability_b * 100:.1f}%")
-    print(
-        "Team more likely to win according to the model: "
-        f"{team_a if probability_a >= threshold else team_b}"
-    )
+    print(f"Predicted winner: {team_a if probability_a >= threshold else team_b}")
 
 
 if __name__ == "__main__":

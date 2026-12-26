@@ -181,29 +181,3 @@ python predict.py
 ```
 
 Enter the names of the two teams when asked.
-
-## 10. Limitations
-
-There are some limitations to this project.
-
-- The dataset is small, so the predictions may not be very reliable.
-- Teams can improve or get worse over time.
-- The model only knows the information included in the dataset.
-- It does not consider every possible factor, such as roster changes, player form or map-specific strategies.
-- A high predicted probability does not guarantee a win.
-
-The project is mainly an experiment to learn how machine learning works with real CS2 match statistics.
-
-## 11. What I learned
-
-While making this project, I learned how to:
-
-- Work with CSV files using pandas.
-- Clean and prepare data.
-- Calculate statistics from previous matches.
-- Build a machine learning model with PyTorch.
-- Train a model using a loss function and an optimizer.
-- Save and load a trained model.
-- Use a trained model to make predictions.
-
-Overall, this project helped me understand the basic process of creating a machine learning application, from raw data to a working prediction.
