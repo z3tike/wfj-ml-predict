@@ -1,5 +1,3 @@
-# CS2 Match Predictor
-
 ## 1. What is this project?
 
 This is a small Python project that tries to predict which of two Counter-Strike 2 teams is more likely to win a match.
