@@ -1,14 +1,10 @@
-
 import torch
 import pandas as pd
-
 from model import LogisticRegressionModel
 from preprocessing import MatchPreprocessor
 
-
 MODEL_PATH = "cs2_model.pth"
 DATA_PATH = "dataset.csv"
-
 
 def main():
     checkpoint = torch.load(MODEL_PATH, map_location="cpu", weights_only=True)
