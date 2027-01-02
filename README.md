@@ -1,3 +1,5 @@
+# CS2 Match Prediction
+
 ## 1. What is this project?
 
 This is a small Python project that tries to predict which of two Counter-Strike 2 teams is more likely to win a match.
@@ -73,24 +75,64 @@ The model uses these differences as input data.
 
 **An important detail:** The program only uses information from matches played before the match it is processing. This helps prevent the model from accidentally using future information.
 
-## 5. The machine learning model
+5. The machine learning model
 
-The `model.py` file contains the model.
+The model.py file contains the model.
 
 I decided to use logistic regression instead of a large neural network.
 
 The reason is simple: the dataset is quite small, so a complicated neural network would probably not be a good choice.
 
-The model receives the calculated statistics and produces a number between 0 and 1 after applying the sigmoid function.
+The model receives the calculated statistics and first calculates a linear score:
 
-This number represents the estimated probability that Team A wins.
+$$
+z = \mathbf{w}^{T}\mathbf{x} + b
+$$
 
-For example:
+Where:
 
-- 0.75 means an estimated 75% chance for Team A.
-- 0.25 means an estimated 25% chance for Team A.
+$\mathbf{x}$ is the input feature vector containing the differences between the teams' statistics.
 
-The probability for Team B is calculated by subtracting Team A's probability from 1.
+$\mathbf{w}$ is the vector of learned model weights.
+
+$b$ is the bias.
+
+$z$ is the model's raw output, also called the logit.
+
+The sigmoid function converts this score into a value between 0 and 1:
+
+$$
+\sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+The predicted probability that Team A wins is:
+
+$$
+P(A\text{ wins}\mid\mathbf{x}) =
+\sigma(\mathbf{w}^{T}\mathbf{x}+b)
+$$
+
+The probability for Team B is calculated by subtracting Team A's probability from 1:
+
+$$
+P(B\text{ wins}\mid\mathbf{x}) =
+1-P(A\text{ wins}\mid\mathbf{x})
+$$
+
+### Predicted probability curve
+
+The following graph shows how the predicted probability of Team A winning changes depending on the relative strength of the two teams.
+
+![Predicted Probability of Team A Winning](https://github.com/z3tike/wfj-ml-predict/blob/fdde1f9dcdfdac26529e993944aaa3f1705e9268/f0130eae-f4b2-428a-b221-4675b34f9142.png)
+
+The blue curve represents the predicted probability calculated by the sigmoid function.
+
+The black dots represent previous match results:
+
+- `1` means Team A won.
+- `0` means Team B won.
+
+When Team A has a higher relative strength, its predicted probability of winning increases.
 
 ## 6. Training the model
 
@@ -108,6 +150,25 @@ The training process uses:
 - **Adam optimizer** – updates the model's parameters.
 - **Weight decay** – helps reduce overfitting.
 - **Normalization** – scales the input features so they are easier for the model to work with.
+
+The Binary Cross Entropy loss function can be expressed mathematically as:
+
+$$
+L(y,p) =
+-\left[
+y\log(p)+(1-y)\log(1-p)
+\right]
+$$
+
+Where:
+
+- $y$ is the actual result (0 or 1).
+- $p$ is the predicted probability.
+- $L$ is the calculated loss.
+
+The goal of training is to minimize this loss.
+
+**Note:** `BCEWithLogitsLoss` works directly with the raw logits and combines the sigmoid and loss calculations in a numerically stable way.
 
 The model is also tested on matches that come later in time than the training matches. This gives a more realistic idea of how it might perform on unseen matches.
 
@@ -157,6 +218,7 @@ The project contains these main files:
 | `predict.py` | Makes predictions |
 | `processed_matches.csv` | Prepared match data |
 | `cs2_model.pth` | Saved trained model |
+| `pct.png` | Predicted probability graph |
 
 ## 9. How to run the project
 
